@@ -1,0 +1,14 @@
+<div class="card">
+  <span class="label">Click to basket</span>
+  <span class="value">
+    @if (clickToBasket() !== null) {
+      {{ clickToBasket() | number }}
+    } @else {
+      -
+    }
+  </span>
+  <span class="hint"
+    >Customers who added the advertised product to cart after clicking the ad, in the selected
+    range</span
+  >
+</div>

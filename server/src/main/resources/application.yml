@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: analytics-streaming-platform
+
+server:
+  port: 8080
+
+app:
+  datasource:
+    file: data/click-to-basket.csv
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"
+  level:
+    root: INFO
+    com.analyticsstreaming: DEBUG

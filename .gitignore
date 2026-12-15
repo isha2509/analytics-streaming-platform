@@ -1,0 +1,14 @@
+# Server
+server/target/
+*.class
+
+# Client
+client/node_modules/
+client/dist/
+client/.angular/
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

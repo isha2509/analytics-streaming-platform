@@ -1,0 +1,41 @@
+<div class="dashboard">
+  <app-filter-panel
+    [filters]="vm.filters()"
+    [users]="vm.users"
+    [campaigns]="vm.campaigns"
+    (filtersChange)="vm.applyFilters($event)"
+  />
+
+  @if (vm.error(); as error) {
+    <div class="banner" role="alert">
+      <strong>{{ error.message }}</strong>
+      @for (detail of error.details; track detail.field) {
+        <div>{{ detail.field }} {{ detail.issue }}</div>
+      }
+      <div class="meta">{{ error.code }}, request {{ error.requestId ?? 'not sent' }}</div>
+    </div>
+  }
+
+  <div class="top-row">
+    <app-conversion-summary [clickToBasket]="vm.clickToBasketTotal()" />
+
+    <div class="ingest">
+      <button type="button" (click)="vm.ingestSample()">Ingest sample data</button>
+      <span class="hint"
+        >Writes random counts for the last 5 minutes, like the stream job would.</span
+      >
+      @if (vm.actionMessage(); as message) {
+        <span class="message">{{ message }}</span>
+      }
+    </div>
+  </div>
+
+  <app-ad-conversion-rate-grid
+    [rows]="vm.rows()"
+    [breakdownBy]="vm.filters().breakdownBy"
+    [resultCount]="vm.resultCount()"
+    [lastUpdated]="vm.lastUpdated()"
+    [loading]="vm.loading()"
+    [stale]="vm.stale()"
+  />
+</div>

@@ -1,0 +1,34 @@
+<form class="filter-panel" (submit)="$event.preventDefault()">
+  <label>
+    User
+    <select (change)="update({ userId: valueOf($event) })">
+      @for (user of users(); track user.id) {
+        <option [value]="user.id" [selected]="user.id === filters().userId">
+          {{ user.label }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Campaign
+    <select (change)="update({ campaignId: valueOf($event) })">
+      @for (campaign of campaigns(); track campaign) {
+        <option [value]="campaign" [selected]="campaign === filters().campaignId">
+          {{ campaign }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Breakdown
+    <select (change)="update({ breakdownBy: $any(valueOf($event)) })">
+      @for (breakdown of breakdowns; track breakdown) {
+        <option [value]="breakdown" [selected]="breakdown === filters().breakdownBy">
+          {{ breakdown }} ({{ liveWindows[breakdown] }})
+        </option>
+      }
+    </select>
+  </label>
+</form>

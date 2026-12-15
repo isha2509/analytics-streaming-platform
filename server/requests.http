@@ -1,0 +1,53 @@
+### Demo users: sent as the X-User-Id header. Entitlements are in InMemoryEntitlementStore.
+@brand = brand-user
+@flipkart = flipkart-user
+@myntra = myntra-user
+
+### 200: hourly buckets for the seeded day, 6 per page (follow nextCursor for the next page)
+GET http://localhost:8080/v1/campaigns/amazon-product/click-to-basket?from=2026-12-14T00:00:00Z&to=2026-12-15T00:00:00Z&breakdownBy=hour&pageSize=6
+X-User-Id: {{brand}}
+X-Request-Id: demo-hourly-001
+
+### 200: no filters, so the last 60 minutes by minute (empty until you ingest)
+GET http://localhost:8080/v1/campaigns/amazon-product/click-to-basket
+X-User-Id: {{brand}}
+
+### 200: ingest two minutes (use current times to see them in the live view)
+POST http://localhost:8080/v1/campaigns/amazon-product/click-to-basket
+X-User-Id: {{brand}}
+Content-Type: application/json
+
+{
+  "rows": [
+    { "minute": "2026-12-15T10:00:00Z", "clicks": 40, "clickToBasket": 9 },
+    { "minute": "2026-12-15T10:01:00Z", "clicks": 35, "clickToBasket": 7 }
+  ]
+}
+
+### 200: a marketer sees its own campaign
+GET http://localhost:8080/v1/campaigns/flipkart-product/click-to-basket?from=2026-12-14T00:00:00Z&to=2026-12-15T00:00:00Z&breakdownBy=day
+X-User-Id: {{flipkart}}
+
+### 403: campaign the user is not entitled to
+GET http://localhost:8080/v1/campaigns/amazon-product/click-to-basket
+X-User-Id: {{myntra}}
+
+### 401: missing X-User-Id header
+GET http://localhost:8080/v1/campaigns/amazon-product/click-to-basket
+
+### 400: several invalid filters, reported together
+GET http://localhost:8080/v1/campaigns/amazon-product/click-to-basket?from=2026-12-15T06:00:00Z&to=2026-12-15T00:00:00Z&breakdownBy=week&pageSize=0&site=tesco
+X-User-Id: {{brand}}
+
+### 400: range too long for minute buckets (max 1 day)
+GET http://localhost:8080/v1/campaigns/amazon-product/click-to-basket?from=2026-12-01T00:00:00Z&to=2026-12-15T00:00:00Z&breakdownBy=minute
+X-User-Id: {{brand}}
+
+### 400: invalid ingest rows
+POST http://localhost:8080/v1/campaigns/amazon-product/click-to-basket
+X-User-Id: {{brand}}
+Content-Type: application/json
+
+{
+  "rows": [ { "minute": "2026-12-15T10:00:30Z", "clicks": 5, "clickToBasket": 9 } ]
+}

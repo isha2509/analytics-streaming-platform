@@ -1,0 +1,45 @@
+<section class="grid">
+  <header>
+    <h2>Ad conversion by {{ breakdownBy() }}</h2>
+    <span class="status" [class.stale]="stale()">
+      @if (stale()) {
+        Showing data from {{ lastUpdated() | date: 'HH:mm:ss' }}; latest refresh failed
+      } @else if (lastUpdated()) {
+        Live, updated {{ lastUpdated() | date: 'HH:mm:ss' }}
+      } @else if (loading()) {
+        Loading...
+      }
+    </span>
+  </header>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Time (UTC)</th>
+        <th class="number">Clicks</th>
+        <th class="number">Click to basket</th>
+        <th class="number">Conversion rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.bucketStart) {
+        <tr>
+          <td>{{ row.bucketStart | date: bucketFormat() : 'UTC' }}</td>
+          <td class="number">{{ row.clicks | number }}</td>
+          <td class="number">{{ row.clickToBasket | number }}</td>
+          <td class="number">{{ row.clickToBasketRate | percent: '1.1-1' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="empty">
+            No data in this range yet. Ingest sample data to see live rows.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <footer>
+    <span>Showing {{ rows().length }} of {{ resultCount() }} buckets</span>
+  </footer>
+</section>
